@@ -1,6 +1,6 @@
-faster-whisper==1.2.1
 numpy==2.5.2
 ollama==0.6.2
+parakeet-mlx==0.5.2
 PyAudio==0.2.14
 PyAutoGUI==0.9.54
 pynput==1.8.2

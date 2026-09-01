@@ -1,12 +1,44 @@
-from faster_whisper import WhisperModel
+from __future__ import annotations
 
-model = WhisperModel("small.en", device="auto", compute_type="int8")
+import tempfile
+from pathlib import Path
 
-def transcribe(audio_int16):
+import numpy as np
+import soundfile as sf
+from parakeet_mlx import from_pretrained
+
+MODEL_NAME = "mlx-community/parakeet-tdt-0.6b-v2"
+RATE = 16000
+_model = None
+
+
+def get_model():
+    global _model
+    if _model is None:
+        _model = from_pretrained(MODEL_NAME)
+    return _model
+
+
+def transcribe(audio: np.ndarray) -> str:
+    if audio.size == 0:
+        return ""
+
+    audio = np.asarray(audio, dtype=np.float32)
+
+    temp_path: Path | None = None
     try:
-        segments, _ = model.transcribe(audio_int16, language="en", beam_size=1)
-        text = " ".join(seg.text for seg in segments).strip()
-        return text
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_file:
+            temp_path = Path(temp_file.name)
+
+        sf.write(temp_path, audio, RATE, subtype="PCM_16")
+        result = get_model().transcribe(str(temp_path))
+        return result.text.strip()
     except Exception as e:
         print(f"An error occurred during transcription: {e}")
         return ""
+    finally:
+        if temp_path is not None:
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                pass

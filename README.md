@@ -31,6 +31,14 @@ Then install all of the required packages from the requirements.txt file:
 pip install -r requirements.txt
 ```
 
+The first time you run the app, `parakeet-mlx` will download the `mlx-community/parakeet-tdt-0.6b-v2` model from Hugging Face and cache it locally.
+
+Please ensure you have ffmeg installed as well:
+
+```bash
+brew install ffmeg
+```
+
 Now you give your coding IDE access to the microphone and computer control so that it is able to type for you.
 
 Then you will be able to run the main script:
