@@ -1,5 +1,4 @@
 import pyaudio
-import pyautogui
 import sounddevice as sd
 import soundfile as sf
 import threading
@@ -9,6 +8,7 @@ from pynput import keyboard
 from audio import record_audio
 from cleanup import clean_text
 from transcription import transcribe
+from write import write
 
 FRAMES_PER_BUFFER = 1024
 FORMAT = pyaudio.paInt16
@@ -65,7 +65,8 @@ def full(p):
     print(f"elapsed (total): {end_time_cleanup-start_time_transcription}")
     print(text)
     output_text = text.replace("Output:", "")
-    try:
+    write(text=text)
+    """try:
         pyautogui.write(output_text)
     except pyautogui.FailSafeException:
         print("Execution stopped: Fail-safe triggered by moving mouse to a corner.")
@@ -73,6 +74,7 @@ def full(p):
         print(f"Type error: Cannot write {type(output_text)}. Convert it to a string first.")
     except Exception as e:
         print(f"An unexpected error occurred: {e}")
+    """
 
 
 def transcription_worker(p):
