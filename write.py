@@ -15,9 +15,6 @@ def write(text: str, restore_delay: float = 0.3):
         ],
         check=True,
     )
-
-    # Paste happens asynchronously in the target app, so restore the clipboard
-    # shortly after we trigger Cmd-V instead of immediately after osascript exits.
     threading.Timer(restore_delay, restore_clipboard, args=[backup_clipboard]).start()
 
 def get_clipboard_backup():
@@ -47,8 +44,6 @@ def set_clipboard_text(text: str):
 def restore_clipboard(backup):
     pb = NSPasteboard.generalPasteboard()
 
-    # If the clipboard was originally empty, restoring it means clearing out the
-    # temporary paste contents we placed there.
     if not backup:
         pb.clearContents()
         return
