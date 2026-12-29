@@ -7,21 +7,17 @@ import numpy as np
 import soundfile as sf
 from mlx_audio.stt import load
 
-# Cohere Transcribe 2 Nano: 450M parameters, optimized MLX checkpoint for
-# Apple Silicon. The 8-bit checkpoint is a good first balance of size and
-# accuracy; we can benchmark 6-bit/4-bit variants later.
-MODEL_NAME = "mlx-community/cohere-transcribe-2.0-nano-8bit"
-LANGUAGE = "en"
-TRANSCRIPT_MODE = "verbatim"
-RATE = 16000
+from config import settings
+
+
 _model = None
 
 
 def get_model():
     global _model
     if _model is None:
-        print(f"Loading transcription model: {MODEL_NAME}")
-        _model = load(MODEL_NAME)
+        print(f"Loading transcription model: {settings.transcription_model}")
+        _model = load(settings.transcription_model)
     return _model
 
 
@@ -36,11 +32,11 @@ def transcribe(audio: np.ndarray) -> str:
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_file:
             temp_path = Path(temp_file.name)
 
-        sf.write(temp_path, audio, RATE, subtype="PCM_16")
+        sf.write(temp_path, audio, settings.audio_rate, subtype="PCM_16")
         result = get_model().generate(
             str(temp_path),
-            language=LANGUAGE,
-            transcript_mode=TRANSCRIPT_MODE,
+            language=settings.transcription_language,
+            transcript_mode=settings.transcript_mode,
         )
         return result.text.strip()
     except Exception as e:

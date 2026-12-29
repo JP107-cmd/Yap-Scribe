@@ -43,6 +43,22 @@ This model runs locally on Apple Silicon. The transcription stage uses
 `verbatim` mode, preserving fillers and corrections for the separate cleanup
 stage that follows it.
 
+### Configuration
+
+Runtime settings are centralized in `config.py`. For quick experiments, the
+model and audio settings can also be overridden with environment variables:
+
+```bash
+YAP_TRANSCRIPTION_MODEL="mlx-community/cohere-transcribe-2.0-nano-8bit" \
+YAP_TRANSCRIPTION_LANGUAGE="en" \
+YAP_TRANSCRIPT_MODE="verbatim" \
+YAP_CLEANUP_MODEL="qwen3:4b-q4_K_M" \
+python main.py
+```
+
+The available audio overrides are `YAP_AUDIO_RATE`, `YAP_AUDIO_CHANNELS`, and
+`YAP_AUDIO_FRAMES_PER_BUFFER`.
+
 Now you give your coding IDE access to the microphone and computer control so that it is able to type for you.
 
 Then you will be able to run the main script:

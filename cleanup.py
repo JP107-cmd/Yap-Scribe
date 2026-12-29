@@ -1,10 +1,14 @@
 from ollama import chat
 
-def clean_text(text: str, config_options: dict) -> str:
+from config import settings
+
+
+def clean_text(text: str, cleanup_options: dict | None = None) -> str:
+    options = cleanup_options if cleanup_options is not None else settings.cleanup_options
     try:
         cleaned_text = chat(
-            model='qwen3:4b-q4_K_M',
-            options=config_options,
+            model=settings.cleanup_model,
+            options=options,
             think=False,
             messages=[{'role': 'user', 'content': 
                 f"""
@@ -31,7 +35,7 @@ def clean_text(text: str, config_options: dict) -> str:
                 5. Never add any information not present in the input.
                 6. Never change the meaning of the input.
                 7. Do not rewrite or change the input if no issues with the input (criteria for an issue outlined in previous rules) is observed.
-                8. If the input is empty, output nothing (an empty string).
+                8. If the input is empty, output nothing.
                 9. Output only the cleaned text.
                 10. If you ever see raw text with the name Jaden, change it to Jayden.
                 INPUT: {text}
