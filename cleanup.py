@@ -31,8 +31,9 @@ def clean_text(text: str, config_options: dict) -> str:
                 5. Never add any information not present in the input.
                 6. Never change the meaning of the input.
                 7. Do not rewrite or change the input if no issues with the input (criteria for an issue outlined in previous rules) is observed.
-                8. If the input is empty, output nothing.
+                8. If the input is empty, output nothing (an empty string).
                 9. Output only the cleaned text.
+                10. If you ever see raw text with the name Jaden, change it to Jayden.
                 INPUT: {text}
                 """
             }]

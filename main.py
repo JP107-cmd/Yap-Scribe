@@ -66,15 +66,6 @@ def full(p):
     print(text)
     output_text = text.replace("Output:", "")
     write(text=text)
-    """try:
-        pyautogui.write(output_text)
-    except pyautogui.FailSafeException:
-        print("Execution stopped: Fail-safe triggered by moving mouse to a corner.")
-    except TypeError:
-        print(f"Type error: Cannot write {type(output_text)}. Convert it to a string first.")
-    except Exception as e:
-        print(f"An unexpected error occurred: {e}")
-    """
 
 
 def transcription_worker(p):

@@ -31,13 +31,17 @@ Then install all of the required packages from the requirements.txt file:
 pip install -r requirements.txt
 ```
 
-The first time you run the app, `parakeet-mlx` will download the `mlx-community/parakeet-tdt-0.6b-v2` model from Hugging Face and cache it locally.
+The first time you transcribe, `mlx-audio` will download the Cohere Transcribe 2
+Nano model from Hugging Face and cache it locally. Yap Scribe uses the 8-bit
+Apple Silicon checkpoint:
 
-Please ensure you have ffmeg installed as well:
-
-```bash
-brew install ffmeg
+```text
+mlx-community/cohere-transcribe-2.0-nano-8bit
 ```
+
+This model runs locally on Apple Silicon. The transcription stage uses
+`verbatim` mode, preserving fillers and corrections for the separate cleanup
+stage that follows it.
 
 Now you give your coding IDE access to the microphone and computer control so that it is able to type for you.
 

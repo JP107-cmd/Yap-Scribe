@@ -5,19 +5,24 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-import mlx_whisper
+from mlx_audio.stt import load
 
-MODEL_NAME = "mlx-community/parakeet-tdt-0.6b-v2"
+# Cohere Transcribe 2 Nano: 450M parameters, optimized MLX checkpoint for
+# Apple Silicon. The 8-bit checkpoint is a good first balance of size and
+# accuracy; we can benchmark 6-bit/4-bit variants later.
+MODEL_NAME = "mlx-community/cohere-transcribe-2.0-nano-8bit"
+LANGUAGE = "en"
+TRANSCRIPT_MODE = "verbatim"
 RATE = 16000
 _model = None
 
 
-"""def get_model():
+def get_model():
     global _model
     if _model is None:
-        _model = from_pretrained(MODEL_NAME)
+        print(f"Loading transcription model: {MODEL_NAME}")
+        _model = load(MODEL_NAME)
     return _model
-"""
 
 
 def transcribe(audio: np.ndarray) -> str:
@@ -32,11 +37,12 @@ def transcribe(audio: np.ndarray) -> str:
             temp_path = Path(temp_file.name)
 
         sf.write(temp_path, audio, RATE, subtype="PCM_16")
-        result = mlx_whisper.transcribe(
+        result = get_model().generate(
             str(temp_path),
-            path_or_hf_repo="mlx-community/whisper-medium-mlx"
+            language=LANGUAGE,
+            transcript_mode=TRANSCRIPT_MODE,
         )
-        return result["text"]
+        return result.text.strip()
     except Exception as e:
         print(f"An error occurred during transcription: {e}")
         return ""
@@ -45,4 +51,4 @@ def transcribe(audio: np.ndarray) -> str:
             try:
                 temp_path.unlink(missing_ok=True)
             except OSError:
-                pass 
+                pass
