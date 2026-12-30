@@ -59,6 +59,26 @@ python main.py
 The available audio overrides are `YAP_AUDIO_RATE`, `YAP_AUDIO_CHANNELS`, and
 `YAP_AUDIO_FRAMES_PER_BUFFER`.
 
+### Cleanup testing
+
+Run the offline cleanup contract tests with:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+After downloading a local Ollama model, compare its exact-match quality and
+latency against the fixed cleanup cases:
+
+```bash
+python tests/benchmark_cleanup.py --model qwen3:4b
+python tests/benchmark_cleanup.py --model qwen3:1.7b
+python tests/benchmark_cleanup.py --model qwen3:0.6b
+```
+
+Use `--limit 5` for a quick smoke test. The benchmark reports each mismatch,
+the exact-match score, total runtime, and average case latency.
+
 Now you give your coding IDE access to the microphone and computer control so that it is able to type for you.
 
 Then you will be able to run the main script:

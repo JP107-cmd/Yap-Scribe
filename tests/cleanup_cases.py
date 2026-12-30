@@ -1,0 +1,27 @@
+"""Fixed cleanup cases used by unit tests and live model comparisons."""
+
+TEST_CASES = [
+    ("Well um I think the new homepage looks pretty good.", "I think the new homepage looks pretty good."),
+    ("We could like probably move the search bar to the top.", "We could probably move the search bar to the top."),
+    ("The meeting is is scheduled for Thursday.", "The meeting is scheduled for Thursday."),
+    ("I think we should we should change the font.", "I think we should change the font."),
+    ("Can you send send me the updated document?", "Can you send me the updated document?"),
+    ("I want the background to be black, no, make that dark gray.", "I want the background to be dark gray."),
+    ("Let's deploy this on Tuesday, actually Wednesday.", "Let's deploy this on Wednesday."),
+    ("The deadline should be the fifteenth, sorry, the sixteenth.", "The deadline should be the sixteenth."),
+    ("I think the meeting starts at two, wait, three o'clock.", "I think the meeting starts at three o'clock."),
+    ("Let's put the login button in the top right corner, no, put it in the center of the page.", "Put the login button in the center of the page."),
+    ("I think we should use a dark theme with blue accents, actually let's use a light theme with green accents.", "Let's use a light theme with green accents."),
+    ("The app should launch in September, uh, wait, I mean October.", "The app should launch in October."),
+    ("I want the header to be red, no blue, actually make it purple.", "Make the header purple."),
+    ("Let's meet on Thursday morning, no Friday morning, actually Friday afternoon.", "Let's meet on Friday afternoon."),
+    ("Wait for the page to finish loading before clicking the button.", "Wait for the page to finish loading before clicking the button."),
+    ("No, we don't need to add another authentication method.", "No, we don't need to add another authentication method."),
+    ("The new implementation is actually much faster.", "The new implementation is actually much faster."),
+    ("So um the React component should probably receive the user ID as a prop.", "The React component should probably receive the user ID as a prop."),
+    ("The issue is with React, no actually it's with Next.js.", "The issue is with Next.js."),
+    ("I finished the new feature yesterday and pushed it to GitHub.", "I finished the new feature yesterday and pushed it to GitHub."),
+    ("I don't want to remove the blue button.", "I don't want to remove the blue button."),
+    ("I want the button to be blue, no, I want the button to be blue and the text to be white.", "I want the button to be blue and the text to be white."),
+    ("Okay so the first thing we need to do is update the README and then um add instructions for installing the model.", "The first thing we need to do is update the README and then add instructions for installing the model."),
+]
