@@ -1,18 +1,21 @@
 import numpy as np
 
-def record_audio(rate: int, channels: int, format, frames_per_buffer: int, p, recording_event):
+from config import Settings
+
+
+def record_audio(settings: Settings, p, recording_event):
     try:
         stream = p.open(
-            rate=rate,
-            channels=channels,
+            rate=settings.audio_rate,
+            channels=settings.audio_channels,
             input=True,
-            format=format,
-            frames_per_buffer=frames_per_buffer
+            format=settings.audio_format,
+            frames_per_buffer=settings.audio_frames_per_buffer,
         )
 
         frames = []
         while recording_event.is_set():
-            data = stream.read(frames_per_buffer)
+            data = stream.read(settings.audio_frames_per_buffer)
             frame = np.frombuffer(data, dtype=np.int16)
             frames.append(frame)
 

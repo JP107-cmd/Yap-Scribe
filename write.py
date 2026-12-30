@@ -2,8 +2,12 @@ import subprocess
 import threading
 
 from AppKit import NSPasteboard, NSPasteboardItem, NSStringPboardType
+from config import settings
 
-def write(text: str, restore_delay: float = 0.3):
+
+def write(text: str, restore_delay: float | None = None):
+    if restore_delay is None:
+        restore_delay = settings.clipboard_restore_delay
     backup_clipboard = get_clipboard_backup()
     set_clipboard_text(text)
 

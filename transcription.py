@@ -5,19 +5,20 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-import mlx_whisper
+from mlx_audio.stt import load
 
-MODEL_NAME = "mlx-community/parakeet-tdt-0.6b-v2"
-RATE = 16000
+from config import settings
+
+
 _model = None
 
 
-"""def get_model():
+def get_model():
     global _model
     if _model is None:
-        _model = from_pretrained(MODEL_NAME)
+        print(f"Loading transcription model: {settings.transcription_model}")
+        _model = load(settings.transcription_model)
     return _model
-"""
 
 
 def transcribe(audio: np.ndarray) -> str:
@@ -31,12 +32,13 @@ def transcribe(audio: np.ndarray) -> str:
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_file:
             temp_path = Path(temp_file.name)
 
-        sf.write(temp_path, audio, RATE, subtype="PCM_16")
-        result = mlx_whisper.transcribe(
+        sf.write(temp_path, audio, settings.audio_rate, subtype="PCM_16")
+        result = get_model().generate(
             str(temp_path),
-            path_or_hf_repo="mlx-community/whisper-medium-mlx"
+            language=settings.transcription_language,
+            transcript_mode=settings.transcript_mode,
         )
-        return result["text"]
+        return result.text.strip()
     except Exception as e:
         print(f"An error occurred during transcription: {e}")
         return ""
@@ -45,4 +47,4 @@ def transcribe(audio: np.ndarray) -> str:
             try:
                 temp_path.unlink(missing_ok=True)
             except OSError:
-                pass 
+                pass

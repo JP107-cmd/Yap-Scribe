@@ -7,11 +7,11 @@ with the benefit being that the entire application runs locally.
 
 ### Ollama
 
-For this project to work, you must download Ollama, as well as Qwen3_4b-q4-K-M model.
+For this project to work, you must download Ollama, as well as the Qwen3 1.7B model.
 Link: <https://ollama.com/> for download. Once installed, start the Ollama application and go to your terminal, where you should then run:
 
 ```bash
-ollama run Qwen3_4b-q4-K-M
+ollama run qwen3:1.7b
 ```
 
 ### Rest of Project
@@ -31,13 +31,57 @@ Then install all of the required packages from the requirements.txt file:
 pip install -r requirements.txt
 ```
 
-The first time you run the app, `parakeet-mlx` will download the `mlx-community/parakeet-tdt-0.6b-v2` model from Hugging Face and cache it locally.
+The first time you transcribe, `mlx-audio` will download the Cohere Transcribe 2
+Nano model from Hugging Face and cache it locally. Yap Scribe uses the 8-bit
+Apple Silicon checkpoint:
 
-Please ensure you have ffmeg installed as well:
+```text
+mlx-community/cohere-transcribe-2.0-nano-8bit
+```
+
+This model runs locally on Apple Silicon. The transcription stage uses
+`verbatim` mode, preserving fillers and corrections for the separate cleanup
+stage that follows it.
+
+### Configuration
+
+Runtime settings are centralized in `config.py`. For quick experiments, the
+model and audio settings can also be overridden with environment variables:
 
 ```bash
-brew install ffmeg
+YAP_TRANSCRIPTION_MODEL="mlx-community/cohere-transcribe-2.0-nano-8bit" \
+YAP_TRANSCRIPTION_LANGUAGE="en" \
+YAP_TRANSCRIPT_MODE="verbatim" \
+YAP_CLEANUP_MODEL="qwen3:1.7b" \
+YAP_CLEANUP_KEEP_ALIVE="5m" \
+python main.py
 ```
+
+The available audio overrides are `YAP_AUDIO_RATE`, `YAP_AUDIO_CHANNELS`, and
+`YAP_AUDIO_FRAMES_PER_BUFFER`. `YAP_CLEANUP_KEEP_ALIVE` controls how long Ollama
+keeps the cleanup model loaded: use `5m` for the default, `-1` to keep it loaded
+indefinitely, or `0` to unload it after the request. Cleanup output is limited to
+256 tokens by default.
+
+### Cleanup testing
+
+Run the offline cleanup contract tests with:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+After downloading a local Ollama model and starting Ollama, compare its
+exact-match quality and latency against the fixed cleanup cases:
+
+```bash
+python tests/benchmark_cleanup.py --model qwen3:4b
+python tests/benchmark_cleanup.py --model qwen3:1.7b
+python tests/benchmark_cleanup.py --model qwen3:0.6b
+```
+
+Use `--limit 5` for a quick smoke test. The benchmark reports each mismatch,
+the exact-match score, total runtime, and average case latency.
 
 Now you give your coding IDE access to the microphone and computer control so that it is able to type for you.
 

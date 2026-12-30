@@ -1,4 +1,3 @@
-import pyaudio
 import sounddevice as sd
 import soundfile as sf
 import threading
@@ -7,20 +6,11 @@ from pynput import keyboard
 
 from audio import record_audio
 from cleanup import clean_text
+from config import settings
 from transcription import transcribe
 from write import write
 
-FRAMES_PER_BUFFER = 1024
-FORMAT = pyaudio.paInt16
-CHANNELS = 1
-RATE = 16000
 key_held = False
-
-config_options = {
-    "temperature": 0.1,
-    "num_ctx": 2048,
-    "top_p": 0.9,
-}
 
 recording_event = threading.Event()
 shutdown_event = threading.Event()
@@ -28,8 +18,8 @@ shutdown_event = threading.Event()
 
 class SoundPlayer:
     def __init__(self):
-        self.start_sound, self.start_rate = sf.read("sound_effects/start.wav")
-        self.stop_sound, self.stop_rate = sf.read("sound_effects/stop.wav")
+        self.start_sound, self.start_rate = sf.read(settings.start_sound_path)
+        self.stop_sound, self.stop_rate = sf.read(settings.stop_sound_path)
 
     def play(self, start: bool):
         sound, rate = (
@@ -41,10 +31,7 @@ class SoundPlayer:
 
 def full(p):
     audio_int16 = record_audio(
-        RATE,
-        CHANNELS,
-        FORMAT,
-        FRAMES_PER_BUFFER,
+        settings,
         p,
         recording_event=recording_event,
     )
@@ -59,22 +46,16 @@ def full(p):
     print(f"elapsed (transcription): {end_time_transcription-start_time_transcription}")
     start_time_cleanup = time.perf_counter()
     print("Raw text: " + text)
-    text = clean_text(text, config_options)
+    cleanup_metrics = {}
+    text = clean_text(text, settings.cleanup_options, metrics=cleanup_metrics)
     end_time_cleanup = time.perf_counter()
     print(f"elapsed (cleanup): {end_time_cleanup-start_time_cleanup}")
+    if cleanup_metrics:
+        print(f"cleanup metrics: {cleanup_metrics}")
     print(f"elapsed (total): {end_time_cleanup-start_time_transcription}")
     print(text)
     output_text = text.replace("Output:", "")
     write(text=text)
-    """try:
-        pyautogui.write(output_text)
-    except pyautogui.FailSafeException:
-        print("Execution stopped: Fail-safe triggered by moving mouse to a corner.")
-    except TypeError:
-        print(f"Type error: Cannot write {type(output_text)}. Convert it to a string first.")
-    except Exception as e:
-        print(f"An unexpected error occurred: {e}")
-    """
 
 
 def transcription_worker(p):
@@ -114,6 +95,8 @@ def main():
     sound_player = SoundPlayer()
 
     try:
+        import pyaudio
+
         p = pyaudio.PyAudio()
         worker_thread = threading.Thread(target=transcription_worker, args=(p,), daemon=True)
         worker_thread.start()
