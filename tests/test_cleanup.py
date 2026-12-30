@@ -1,10 +1,24 @@
 import unittest
 from unittest.mock import Mock, patch
 
-from cleanup import build_messages, clean_text
+from cleanup import build_messages, clean_text, preprocess_text
 
 
 class CleanupContractTests(unittest.TestCase):
+    def test_preprocess_removes_only_obvious_fillers_and_repetitions(self):
+        self.assertEqual(
+            preprocess_text("Well um I think the app is is ready, uh, now."),
+            "Well I think the app is ready, now.",
+        )
+
+    def test_preprocess_preserves_correction_markers_and_contextual_words(self):
+        text = "The app should launch in September, uh, wait, I mean October. I actually prefer it."
+
+        self.assertEqual(
+            preprocess_text(text),
+            "The app should launch in September, wait, I mean October. I actually prefer it.",
+        )
+
     def test_messages_separate_instructions_from_input(self):
         messages = build_messages("  um hello there  ")
 
@@ -24,8 +38,27 @@ class CleanupContractTests(unittest.TestCase):
         request = chat.call_args.kwargs
         self.assertEqual(request["model"], "test-model")
         self.assertEqual(request["options"], options)
+        self.assertEqual(request["keep_alive"], "5m")
         self.assertFalse(request["think"])
         self.assertEqual(request["messages"][1]["content"], "hello there")
+
+    @patch("cleanup.chat")
+    def test_clean_text_reports_ollama_timings_when_available(self, chat):
+        chat.return_value = Mock(
+            message=Mock(content="Hello there."),
+            total_duration=1_000_000_000,
+            load_duration=250_000_000,
+            prompt_eval_duration=100_000_000,
+            eval_duration=650_000_000,
+        )
+        metrics = {}
+
+        clean_text("um hello there", metrics=metrics)
+
+        self.assertAlmostEqual(metrics["model_total_seconds"], 1.0)
+        self.assertAlmostEqual(metrics["model_load_seconds"], 0.25)
+        self.assertAlmostEqual(metrics["prompt_eval_seconds"], 0.1)
+        self.assertAlmostEqual(metrics["generation_seconds"], 0.65)
 
     @patch("cleanup.chat")
     def test_removes_unwanted_output_prefix(self, chat):

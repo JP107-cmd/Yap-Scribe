@@ -46,9 +46,12 @@ def full(p):
     print(f"elapsed (transcription): {end_time_transcription-start_time_transcription}")
     start_time_cleanup = time.perf_counter()
     print("Raw text: " + text)
-    text = clean_text(text, settings.cleanup_options)
+    cleanup_metrics = {}
+    text = clean_text(text, settings.cleanup_options, metrics=cleanup_metrics)
     end_time_cleanup = time.perf_counter()
     print(f"elapsed (cleanup): {end_time_cleanup-start_time_cleanup}")
+    if cleanup_metrics:
+        print(f"cleanup metrics: {cleanup_metrics}")
     print(f"elapsed (total): {end_time_cleanup-start_time_transcription}")
     print(text)
     output_text = text.replace("Output:", "")

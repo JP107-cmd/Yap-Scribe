@@ -55,10 +55,14 @@ class Settings:
     cleanup_model: str = field(
         default_factory=lambda: os.getenv("YAP_CLEANUP_MODEL", "qwen3:1.7b")
     )
+    cleanup_keep_alive: str = field(
+        default_factory=lambda: os.getenv("YAP_CLEANUP_KEEP_ALIVE", "5m")
+    )
     cleanup_options: dict = field(
         default_factory=lambda: {
             "temperature": 0.1,
             "num_ctx": 2_048,
+            "num_predict": 256,
             "top_p": 0.9,
         }
     )

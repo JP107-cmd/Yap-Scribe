@@ -7,11 +7,11 @@ with the benefit being that the entire application runs locally.
 
 ### Ollama
 
-For this project to work, you must download Ollama, as well as Qwen3_4b-q4-K-M model.
+For this project to work, you must download Ollama, as well as the Qwen3 1.7B model.
 Link: <https://ollama.com/> for download. Once installed, start the Ollama application and go to your terminal, where you should then run:
 
 ```bash
-ollama run Qwen3_4b-q4-K-M
+ollama run qwen3:1.7b
 ```
 
 ### Rest of Project
@@ -53,11 +53,15 @@ YAP_TRANSCRIPTION_MODEL="mlx-community/cohere-transcribe-2.0-nano-8bit" \
 YAP_TRANSCRIPTION_LANGUAGE="en" \
 YAP_TRANSCRIPT_MODE="verbatim" \
 YAP_CLEANUP_MODEL="qwen3:1.7b" \
+YAP_CLEANUP_KEEP_ALIVE="5m" \
 python main.py
 ```
 
 The available audio overrides are `YAP_AUDIO_RATE`, `YAP_AUDIO_CHANNELS`, and
-`YAP_AUDIO_FRAMES_PER_BUFFER`.
+`YAP_AUDIO_FRAMES_PER_BUFFER`. `YAP_CLEANUP_KEEP_ALIVE` controls how long Ollama
+keeps the cleanup model loaded: use `5m` for the default, `-1` to keep it loaded
+indefinitely, or `0` to unload it after the request. Cleanup output is limited to
+256 tokens by default.
 
 ### Cleanup testing
 
@@ -67,8 +71,8 @@ Run the offline cleanup contract tests with:
 python -m unittest discover -s tests -v
 ```
 
-After downloading a local Ollama model, compare its exact-match quality and
-latency against the fixed cleanup cases:
+After downloading a local Ollama model and starting Ollama, compare its
+exact-match quality and latency against the fixed cleanup cases:
 
 ```bash
 python tests/benchmark_cleanup.py --model qwen3:4b

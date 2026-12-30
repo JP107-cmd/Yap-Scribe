@@ -1,3 +1,7 @@
+import re
+import time
+from numbers import Real
+
 from ollama import chat
 
 from config import settings
@@ -55,6 +59,33 @@ Examples:
 """
 
 
+_FILLER_RE = re.compile(r"(?i)(?<!\w)(?:um|uh)(?!\w)")
+_IMMEDIATE_WORD_RE = re.compile(r"\b([A-Za-z][A-Za-z'-]*)\s+\1\b", re.IGNORECASE)
+
+
+def preprocess_text(text: str) -> str:
+    """Apply only unambiguous, model-independent cleanup operations.
+
+    Correction markers and context-sensitive words are deliberately left alone.
+    The language model remains responsible for meaning-sensitive cleanup.
+    """
+    cleaned = " ".join(text.split())
+    cleaned = _FILLER_RE.sub("", cleaned)
+    cleaned = _IMMEDIATE_WORD_RE.sub(r"\1", cleaned)
+
+    # Removing a standalone filler can leave awkward punctuation or spacing.
+    cleaned = re.sub(r"\s+([,.!?;:])", r"\1", cleaned)
+    cleaned = re.sub(r",\s*,+", ",", cleaned)
+    cleaned = re.sub(r"\s{2,}", " ", cleaned)
+    return cleaned.strip()
+
+
+def _record_model_timing(metrics: dict | None, name: str, value: object) -> None:
+    """Copy Ollama's nanosecond timings into an optional caller-provided dict."""
+    if metrics is not None and isinstance(value, Real):
+        metrics[name] = value / 1_000_000_000
+
+
 def build_messages(text: str) -> list[dict[str, str]]:
     return [
         {"role": "system", "content": CLEANUP_SYSTEM_PROMPT},
@@ -66,8 +97,17 @@ def clean_text(
     text: str,
     cleanup_options: dict | None = None,
     model: str | None = None,
+    metrics: dict | None = None,
 ) -> str:
     if not text.strip():
+        return ""
+
+    preprocess_started = time.perf_counter()
+    text = preprocess_text(text)
+    if metrics is not None:
+        metrics["preprocess_seconds"] = time.perf_counter() - preprocess_started
+
+    if not text:
         return ""
 
     options = cleanup_options if cleanup_options is not None else settings.cleanup_options
@@ -75,9 +115,14 @@ def clean_text(
         cleaned_text = chat(
             model=model or settings.cleanup_model,
             options=options,
+            keep_alive=settings.cleanup_keep_alive,
             think=False,
             messages=build_messages(text),
         )
+        _record_model_timing(metrics, "model_total_seconds", getattr(cleaned_text, "total_duration", None))
+        _record_model_timing(metrics, "model_load_seconds", getattr(cleaned_text, "load_duration", None))
+        _record_model_timing(metrics, "prompt_eval_seconds", getattr(cleaned_text, "prompt_eval_duration", None))
+        _record_model_timing(metrics, "generation_seconds", getattr(cleaned_text, "eval_duration", None))
         content = cleaned_text.message.content.strip()
         if content.lower().startswith("output:"):
             content = content[7:].lstrip()

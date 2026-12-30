@@ -24,13 +24,17 @@ def main():
     cases = TEST_CASES[:args.limit]
     passed = 0
     total_time = 0.0
+    model_load_times = []
 
     print(f"Running {len(cases)} cleanup cases")
     for index, (raw, expected) in enumerate(cases, start=1):
         started = time.perf_counter()
-        actual = clean_text(raw, model=args.model)
+        metrics = {}
+        actual = clean_text(raw, model=args.model, metrics=metrics)
         elapsed = time.perf_counter() - started
         total_time += elapsed
+        if "model_load_seconds" in metrics:
+            model_load_times.append(metrics["model_load_seconds"])
         is_match = actual == expected
         passed += is_match
         status = "PASS" if is_match else "FAIL"
@@ -43,6 +47,12 @@ def main():
     score = passed / len(cases) if cases else 0.0
     print(f"\nExact matches: {passed}/{len(cases)} ({score:.1%})")
     print(f"Total time: {total_time:.2f}s · Average: {average:.2f}s")
+    if model_load_times:
+        print(
+            "Model load: "
+            f"first {model_load_times[0]:.2f}s · "
+            f"average {sum(model_load_times) / len(model_load_times):.2f}s"
+        )
 
 
 if __name__ == "__main__":
