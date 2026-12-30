@@ -98,6 +98,7 @@ def clean_text(
     cleanup_options: dict | None = None,
     model: str | None = None,
     metrics: dict | None = None,
+    keep_alive: str | None = None,
 ) -> str:
     if not text.strip():
         return ""
@@ -115,7 +116,7 @@ def clean_text(
         cleaned_text = chat(
             model=model or settings.cleanup_model,
             options=options,
-            keep_alive=settings.cleanup_keep_alive,
+            keep_alive=settings.cleanup_keep_alive if keep_alive is None else keep_alive,
             think=False,
             messages=build_messages(text),
         )

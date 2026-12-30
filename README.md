@@ -91,6 +91,25 @@ Then you will be able to run the main script:
 python main.py
 ```
 
+### Electron GUI
+
+The first Electron/React GUI is in `desktop/`. It uses the existing Python
+pipeline through a JSON-lines worker process.
+
+Install the frontend dependencies and start the development app with:
+
+```bash
+cd desktop
+npm install
+npm run dev
+```
+
+The overlay can be dragged, stays visible across macOS Spaces and fullscreen
+apps, and provides Copy, Type, Retry, and basic cleanup settings. The Python
+worker still needs the project virtual environment and local model setup from
+the earlier instructions. Packaging the worker and Python runtime into a
+distributable `.app` is a later step.
+
 The application should take a moment to start up, but when you see
 
 ```bash

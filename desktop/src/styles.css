@@ -1,0 +1,147 @@
+:root {
+  color: #f7f8fb;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 100vw;
+  min-height: 100vh;
+  background: transparent;
+}
+
+button, input, textarea { font: inherit; }
+
+.panel {
+  min-height: 100vh;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(27, 30, 38, 0.96);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.36), 0 2px 10px rgba(0, 0, 0, 0.25);
+  -webkit-app-region: no-drag;
+}
+
+.overlay-panel.recording {
+  border-color: rgba(255, 91, 111, 0.68);
+  background: rgba(50, 27, 35, 0.97);
+}
+
+.drag-region { -webkit-app-region: drag; }
+.no-drag, button, input, textarea { -webkit-app-region: no-drag; }
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.brand-lockup { display: flex; align-items: center; gap: 11px; }
+.header-actions { display: flex; gap: 2px; }
+
+.eyebrow {
+  margin: 0 0 3px;
+  color: #8993a5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+
+.status-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #6bd99a;
+  box-shadow: 0 0 0 4px rgba(107, 217, 154, 0.13);
+}
+
+.status-dot.recording {
+  background: #ff5b6f;
+  box-shadow: 0 0 0 5px rgba(255, 91, 111, 0.16), 0 0 16px rgba(255, 91, 111, 0.65);
+}
+
+.status-dot.transcribing, .status-dot.cleaning, .status-dot.processing { background: #f3be62; }
+.status-dot.error { background: #ff7b7b; }
+
+.icon-button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  color: #aeb7c7;
+  background: transparent;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.icon-button:hover { color: #fff; background: rgba(255, 255, 255, 0.09); }
+
+.result {
+  width: 100%;
+  min-height: 86px;
+  max-height: 160px;
+  margin-bottom: 13px;
+  padding: 11px 12px;
+  resize: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 11px;
+  outline: none;
+  color: #f2f4f8;
+  background: rgba(255, 255, 255, 0.065);
+  line-height: 1.42;
+}
+
+.error-message {
+  margin-bottom: 13px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  color: #ffb6be;
+  background: rgba(255, 91, 111, 0.12);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.actions, .settings-actions { display: flex; gap: 8px; align-items: center; }
+.actions button { flex: 0 0 auto; }
+.actions .record-button { flex: 1; }
+
+button {
+  min-height: 35px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #f7f8fb;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+button:active { transform: translateY(1px); }
+button:disabled { cursor: default; opacity: 0.48; }
+.primary { background: #6974ff; }
+.primary:hover:not(:disabled) { background: #7b85ff; }
+.record-button.stop { background: #d44c60; }
+.secondary { border-color: rgba(255, 255, 255, 0.13); background: rgba(255, 255, 255, 0.08); }
+.secondary:hover { background: rgba(255, 255, 255, 0.14); }
+
+.footer-hint { margin: 12px 0 0; color: #778196; font-size: 10px; text-align: center; }
+
+.settings-panel { padding: 23px; }
+.settings-panel label { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; color: #d8dce5; font-size: 12px; font-weight: 600; }
+.settings-panel input[type="text"], .settings-panel input:not([type]) { width: 100%; }
+.settings-panel input { min-height: 37px; padding: 0 10px; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; outline: none; color: #f6f7fa; background: rgba(255, 255, 255, 0.08); }
+.settings-panel input:focus { border-color: #7d87ff; }
+.hint { color: #8791a4; font-size: 10px; font-weight: 400; }
+.checkbox-row { flex-direction: row !important; align-items: center; gap: 9px !important; }
+.checkbox-row input { min-height: auto; accent-color: #6974ff; }
+.settings-actions { justify-content: flex-end; margin-top: 12px; }

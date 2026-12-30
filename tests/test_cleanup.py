@@ -43,6 +43,14 @@ class CleanupContractTests(unittest.TestCase):
         self.assertEqual(request["messages"][1]["content"], "hello there")
 
     @patch("cleanup.chat")
+    def test_clean_text_accepts_runtime_keep_alive(self, chat):
+        chat.return_value = Mock(message=Mock(content="Hello there."))
+
+        clean_text("hello there", keep_alive="-1")
+
+        self.assertEqual(chat.call_args.kwargs["keep_alive"], "-1")
+
+    @patch("cleanup.chat")
     def test_clean_text_reports_ollama_timings_when_available(self, chat):
         chat.return_value = Mock(
             message=Mock(content="Hello there."),
