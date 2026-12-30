@@ -52,7 +52,7 @@ model and audio settings can also be overridden with environment variables:
 YAP_TRANSCRIPTION_MODEL="mlx-community/cohere-transcribe-2.0-nano-8bit" \
 YAP_TRANSCRIPTION_LANGUAGE="en" \
 YAP_TRANSCRIPT_MODE="verbatim" \
-YAP_CLEANUP_MODEL="qwen3:4b-q4_K_M" \
+YAP_CLEANUP_MODEL="qwen3:1.7b" \
 python main.py
 ```
 

@@ -53,7 +53,7 @@ class Settings:
 
     # Text cleanup
     cleanup_model: str = field(
-        default_factory=lambda: os.getenv("YAP_CLEANUP_MODEL", "qwen3:4b-q4_K_M")
+        default_factory=lambda: os.getenv("YAP_CLEANUP_MODEL", "qwen3:1.7b")
     )
     cleanup_options: dict = field(
         default_factory=lambda: {

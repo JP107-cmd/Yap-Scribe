@@ -1,8 +1,11 @@
-"""Run the cleanup cases against a live Ollama model.
+"""
+Run the cleanup cases against a live Ollama model, make sure you have the model installed on
+your computer before you run this test script.
 
 Examples:
     python -m tests.benchmark_cleanup --model qwen3:4b-q4_K_M
     python -m tests.benchmark_cleanup --model qwen3:1.7b
+    python -m tests.benchmark_cleanup --model qwen3:0.6b
 """
 
 import argparse

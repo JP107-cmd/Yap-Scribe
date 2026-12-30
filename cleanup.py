@@ -56,7 +56,6 @@ Examples:
 
 
 def build_messages(text: str) -> list[dict[str, str]]:
-    """Build separated instructions and user content for the cleanup model."""
     return [
         {"role": "system", "content": CLEANUP_SYSTEM_PROMPT},
         {"role": "user", "content": text.strip()},

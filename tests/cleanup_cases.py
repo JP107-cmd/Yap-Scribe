@@ -24,4 +24,5 @@ TEST_CASES = [
     ("I don't want to remove the blue button.", "I don't want to remove the blue button."),
     ("I want the button to be blue, no, I want the button to be blue and the text to be white.", "I want the button to be blue and the text to be white."),
     ("Okay so the first thing we need to do is update the README and then um add instructions for installing the model.", "The first thing we need to do is update the README and then add instructions for installing the model."),
+    ("", ""),
 ]
